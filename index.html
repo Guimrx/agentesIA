@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aline Osorio | Aprenda a Vender Agentes de IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --secondary: #F59E0B;
+            --accent: #10B981;
+            --dark: #0F0F23;
+            --darker: #070714;
+            --light: #F8FAFC;
+            --gray: #94A3B8;
+            --success: #22C55E;
+            --danger: #EF4444;
+            --gradient-1: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+            --gradient-2: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+            --gradient-3: linear-gradient(135deg, #10B981 0%, #3B82F6 100%);
+            --glow: 0 0 40px rgba(139, 92, 246, 0.3);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Notification Toast */
+        .notification-container {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification-toast {
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transform: translateX(-120%);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 320px;
+        }
+
+        .notification-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification-toast.sale {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .notification-toast.urgency {
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .notification-toast.sale .notification-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent);
+        }
+
+        .notification-toast.urgency .notification-icon {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .notification-toast.sale .notification-title {
+            color: var(--accent);
+        }
+
+        .notification-toast.urgency .notification-title {
+            color: var(--danger);
+        }
+
+        .notification-text {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .notification-time {
+            font-size: 10px;
+            color: var(--gray);
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .notification-container {
+                left: 10px;
+                right: 10px;
+                bottom: 90px;
+            }
+
+            .notification-toast {
+                max-width: 100%;
+            }
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: var(--gradient-2);
+            padding: 12px 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { left: 100%; }
+        }
+
+        .top-bar span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Timer Bar */
+        .timer-bar {
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .timer-label {
+            font-size: 14px;
+            color: var(--secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-label i {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .timer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .timer-item {
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.05));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            text-align: center;
+            min-width: 55px;
+        }
+
+        .timer-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--light);
+            display: block;
+            line-height: 1;
+        }
+
+        .timer-text {
+            font-size: 10px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        .hero-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .badge i {
+            color: var(--secondary);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(32px, 7vw, 56px);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease 0.1s backwards;
+        }
+
+        .hero h1 .highlight {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero h1 .underline {
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero h1 .underline::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: var(--gradient-2);
+            border-radius: 4px;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 3vw, 20px);
+            color: var(--gray);
+            margin-bottom: 40px;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .hero-subtitle strong {
+            color: var(--light);
+        }
+
+        /* Video Container */
+        .video-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--glow), 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 0.8s ease 0.3s backwards;
+        }
+
+        .video-container::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: var(--gradient-1);
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            background: var(--dark);
+        }
+
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .video-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            opacity: 0.3;
+            filter: blur(2px);
+            transition: all 0.3s ease;
+        }
+
+        .video-placeholder:hover .video-bg-image {
+            opacity: 0.4;
+            filter: blur(1px);
+            transform: scale(1.05);
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.7) 0%, rgba(139, 92, 246, 0.3) 100%);
+        }
+
+        .play-button {
+            width: 90px;
+            height: 90px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            color: white;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s ease;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            border: 2px solid rgba(139, 92, 246, 0.5);
+            animation: ripple 2s infinite;
+        }
+
+        .play-button::after {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            animation: ripple 2s infinite 0.5s;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .video-placeholder:hover .play-button {
+            transform: scale(1.1);
+        }
+
+        .video-placeholder p {
+            color: var(--light);
+            font-size: 14px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* CTA Button */
+        .cta-container {
+            animation: fadeInUp 0.8s ease 0.4s backwards;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--gradient-2);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 20px 50px;
+            border-radius: 60px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(245, 158, 11, 0.3);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 50px rgba(245, 158, 11, 0.4);
+        }
+
+        .cta-button i {
+            animation: bounceRight 1s infinite;
+        }
+
+        @keyframes bounceRight {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+
+        .cta-subtext {
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--gray);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .cta-subtext span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cta-subtext i {
+            color: var(--accent);
+        }
+
+        /* Social Proof Strip */
+        .social-proof {
+            padding: 50px 20px;
+            background: rgba(139, 92, 246, 0.05);
+            border-top: 1px solid rgba(139, 92, 246, 0.1);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .proof-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+
+        .proof-item {
+            padding: 20px;
+        }
+
+        .proof-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .proof-text {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Problem Section */
+        .problem-section {
+            padding: 100px 20px;
+            background: var(--darker);
+        }
+
+        .section-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-tag {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            color: var(--gray);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .problem-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .problem-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.02) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 16px;
+            padding: 25px 30px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .problem-card:hover {
+            transform: translateX(10px);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .problem-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: var(--danger);
+            flex-shrink: 0;
+        }
+
+        .problem-content h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .problem-content p {
+            color: var(--gray);
+            font-size: 15px;
+        }
+
+        /* Solution Section */
+        .solution-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+            position: relative;
+        }
+
+        .solution-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 2px;
+            background: var(--gradient-3);
+        }
+
+        .solution-tag {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+        }
+
+        .solution-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.02) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 16px;
+            padding: 25px 30px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .solution-card:hover {
+            transform: translateX(10px);
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.1);
+        }
+
+        .solution-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .solution-content h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .solution-content p {
+            color: var(--gray);
+            font-size: 15px;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 100px 20px;
+            background: var(--darker);
+        }
+
+        .about-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        @media (min-width: 768px) {
+            .about-container {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        .about-image {
+            position: relative;
+        }
+
+        .about-image img {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            display: block;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: var(--gradient-1);
+            border-radius: 25px;
+            z-index: 0;
+            opacity: 0.3;
+        }
+
+        .about-image::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            z-index: 0;
+        }
+
+        .about-badge {
+            position: absolute;
+            bottom: -15px;
+            right: -15px;
+            background: var(--gradient-2);
+            padding: 15px 25px;
+            border-radius: 12px;
+            z-index: 2;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .about-badge-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .about-badge-text {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .about-content {
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .about-content {
+                text-align: left;
+            }
+        }
+
+        .about-tag {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--primary);
+        }
+
+        .about-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .about-text {
+            color: var(--gray);
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Modules Section */
+        .modules-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+        }
+
+        .modules-tag {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--primary);
+        }
+
+        .modules-grid {
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .module-card {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .module-card:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+
+        .module-number {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .module-content h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .module-content p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .module-lessons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lesson-tag {
+            background: rgba(139, 92, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--primary);
+        }
+
+        /* Bonus Section */
+        .bonus-section {
+            padding: 100px 20px;
+            background: var(--darker);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bonus-section::before {
+            content: '🎁';
+            position: absolute;
+            font-size: 300px;
+            opacity: 0.03;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .bonus-tag {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--secondary);
+        }
+
+        .bonus-grid {
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            gap: 25px;
+        }
+
+        .bonus-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.02) 100%);
+            border: 2px dashed rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .bonus-card:hover {
+            border-color: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .bonus-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-2);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .bonus-content h4 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .bonus-content p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .bonus-value {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bonus-old-price {
+            color: var(--gray);
+            text-decoration: line-through;
+            font-size: 14px;
+        }
+
+        .bonus-free {
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Testimonials */
+        .testimonials-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+        }
+
+        .testimonials-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .testimonial-card {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(139, 92, 246, 0.2);
+        }
+
+        .testimonial-stars {
+            color: var(--secondary);
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .testimonial-text {
+            color: var(--light);
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .testimonial-avatar-placeholder {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .testimonial-info {
+            flex: 1;
+        }
+
+        .testimonial-info h5 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .testimonial-info p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .testimonial-result {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .testimonial-author {
+                flex-wrap: wrap;
+            }
+            
+            .testimonial-result {
+                margin-top: 10px;
+                width: auto;
+            }
+        }
+
+        /* Guarantee Section */
+        .guarantee-section {
+            padding: 100px 20px;
+            background: var(--darker);
+        }
+
+        .guarantee-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.02) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 30px;
+            padding: 50px;
+            text-align: center;
+            position: relative;
+        }
+
+        .guarantee-badge {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient-3);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .guarantee-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .guarantee-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .guarantee-text {
+            color: var(--gray);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Pricing Section */
+        .pricing-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+            position: relative;
+        }
+
+        .pricing-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-1);
+        }
+
+        .pricing-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: pricingGlow 5s infinite ease-in-out;
+        }
+
+        @keyframes pricingGlow {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(25%, 25%); }
+        }
+
+        .pricing-label {
+            display: inline-block;
+            background: var(--danger);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            position: relative;
+            animation: shake 2s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .pricing-old {
+            color: var(--gray);
+            font-size: 24px;
+            text-decoration: line-through;
+            margin-bottom: 10px;
+        }
+
+        .pricing-current {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .pricing-currency {
+            font-size: 28px;
+            font-weight: 600;
+            vertical-align: top;
+            line-height: 1;
+        }
+
+        .pricing-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 80px;
+            font-weight: 700;
+            line-height: 1;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pricing-period {
+            color: var(--gray);
+            font-size: 16px;
+        }
+
+        .pricing-installment {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent);
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+
+        .pricing-features {
+            text-align: left;
+            margin-bottom: 35px;
+        }
+
+        .pricing-feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .pricing-feature:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-feature i {
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        .pricing-cta {
+            display: block;
+            background: var(--gradient-2);
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 22px 40px;
+            border-radius: 60px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.3);
+        }
+
+        .pricing-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 50px rgba(245, 158, 11, 0.4);
+        }
+
+        .pricing-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .pricing-secure {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        .pricing-secure span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pricing-secure i {
+            color: var(--accent);
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            padding: 100px 20px;
+            background: var(--darker);
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .faq-question {
+            padding: 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .faq-question i {
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding: 0 25px 25px;
+        }
+
+        .faq-answer p {
+            color: var(--gray);
+            line-height: 1.8;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+            text-align: center;
+        }
+
+        .final-cta-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .final-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .final-subtitle {
+            color: var(--gray);
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--gray);
+            font-size: 13px;
+            border-top: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Floating CTA Mobile */
+        .floating-cta {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 35, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            z-index: 999;
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .floating-cta.show {
+            display: block;
+        }
+
+        .floating-cta a {
+            display: block;
+            background: var(--gradient-2);
+            color: white;
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        /* Animations on Scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .timer-bar {
+                padding: 12px 15px;
+            }
+
+            .timer-item {
+                min-width: 45px;
+                padding: 6px 8px;
+            }
+
+            .timer-number {
+                font-size: 18px;
+            }
+
+            .cta-button {
+                padding: 18px 35px;
+                font-size: 16px;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .about-badge {
+                right: 0;
+            }
+
+            .about-stats {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .stat-number {
+                font-size: 20px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .bonus-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .pricing-value {
+                font-size: 60px;
+            }
+
+            .pricing-card {
+                padding: 40px 25px;
+            }
+
+            .guarantee-card {
+                padding: 50px 30px;
+            }
+
+            body.has-floating-cta {
+                padding-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <span>🔥 VAGAS LIMITADAS — Turma especial com bônus exclusivos fecha em breve!</span>
+    </div>
+
+    <!-- Timer Bar -->
+    <div class="timer-bar">
+        <span class="timer-label">
+            <i class="fas fa-clock"></i>
+            Oferta especial expira em:
+        </span>
+        <div class="timer">
+            <div class="timer-item">
+                <span class="timer-number" id="hours">23</span>
+                <span class="timer-text">Horas</span>
+            </div>
+            <div class="timer-item">
+                <span class="timer-number" id="minutes">59</span>
+                <span class="timer-text">Min</span>
+            </div>
+            <div class="timer-item">
+                <span class="timer-number" id="seconds">59</span>
+                <span class="timer-text">Seg</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="badge">
+                <i class="fas fa-robot"></i>
+                Curso 100% Online e Prático
+            </div>
+
+            <h1>
+                Aprenda a <span class="highlight">Vender Agentes de IA</span> e 
+                <span class="underline">Feche Contratos Reais</span> com Método Validado
+            </h1>
+
+            <p class="hero-subtitle">
+                Descubra o passo a passo que me permitiu <strong>faturar com agentes de IA</strong> 
+                mesmo sem ser programadora. Método testado e aprovado por centenas de alunos.
+            </p>
+
+            <!-- Video Container -->
+            <div class="video-container">
+                <div class="video-wrapper">
+                    <div class="video-placeholder" id="video-placeholder">
+                        <img src="foto2.png" alt="Aline Osorio" class="video-bg-image">
+                        <div class="video-overlay"></div>
+                        <div class="play-button">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <p>Clique para assistir a aula gratuita</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="cta-container">
+                <a href="#pricing" class="cta-button">
+                    QUERO APRENDER A VENDER AGENTES DE IA
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <div class="cta-subtext">
+                    <span><i class="fas fa-check-circle"></i> Acesso imediato</span>
+                    <span><i class="fas fa-check-circle"></i> Garantia de 7 dias</span>
+                    <span><i class="fas fa-check-circle"></i> Suporte exclusivo</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="social-proof">
+        <div class="proof-container">
+            <div class="proof-item reveal">
+                <div class="proof-number">+500</div>
+                <div class="proof-text">Alunos transformados</div>
+            </div>
+            <div class="proof-item reveal">
+                <div class="proof-number">R$2M+</div>
+                <div class="proof-text">Faturados pelos alunos</div>
+            </div>
+            <div class="proof-item reveal">
+                <div class="proof-number">97%</div>
+                <div class="proof-text">Taxa de satisfação</div>
+            </div>
+            <div class="proof-item reveal">
+                <div class="proof-number">48h</div>
+                <div class="proof-text">Para primeiro resultado</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="problem-section">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="section-tag">O PROBLEMA</span>
+                <h2 class="section-title">Você se identifica com alguma dessas situações?</h2>
+            </div>
+
+            <div class="problem-grid">
+                <div class="problem-card reveal">
+                    <div class="problem-icon"><i class="fas fa-question-circle"></i></div>
+                    <div class="problem-content">
+                        <h4>Não sabe por onde começar com IA</h4>
+                        <p>Você vê todo mundo falando de inteligência artificial mas não faz ideia de como transformar isso em dinheiro.</p>
+                    </div>
+                </div>
+
+                <div class="problem-card reveal">
+                    <div class="problem-icon"><i class="fas fa-code"></i></div>
+                    <div class="problem-content">
+                        <h4>Acha que precisa ser programador</h4>
+                        <p>Acredita que para trabalhar com IA precisa ter anos de experiência em programação e tecnologia.</p>
+                    </div>
+                </div>
+
+                <div class="problem-card reveal">
+                    <div class="problem-icon"><i class="fas fa-user-times"></i></div>
+                    <div class="problem-content">
+                        <h4>Não consegue fechar clientes</h4>
+                        <p>Até entende um pouco de agentes de IA, mas não sabe como abordar, precificar e fechar contratos.</p>
+                    </div>
+                </div>
+
+                <div class="problem-card reveal">
+                    <div class="problem-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="problem-content">
+                        <h4>Sente que está ficando para trás</h4>
+                        <p>Vê o mercado de IA explodindo e tem medo de perder a oportunidade de surfar essa onda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="solution-section">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="section-tag solution-tag">A SOLUÇÃO</span>
+                <h2 class="section-title">O que você vai aprender comigo</h2>
+                <p class="section-subtitle">Um método validado para você sair do zero e começar a faturar com agentes de IA</p>
+            </div>
+
+            <div class="solution-grid">
+                <div class="solution-card reveal">
+                    <div class="solution-icon"><i class="fas fa-robot"></i></div>
+                    <div class="solution-content">
+                        <h4>Criar Agentes de IA do Zero</h4>
+                        <p>Aprenda a criar agentes poderosos usando ferramentas no-code, sem precisar saber programar.</p>
+                    </div>
+                </div>
+
+                <div class="solution-card reveal">
+                    <div class="solution-icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="solution-content">
+                        <h4>Encontrar Clientes Qualificados</h4>
+                        <p>Descubra onde estão os clientes que precisam de agentes de IA e como chegar até eles.</p>
+                    </div>
+                </div>
+
+                <div class="solution-card reveal">
+                    <div class="solution-icon"><i class="fas fa-handshake"></i></div>
+                    <div class="solution-content">
+                        <h4>Fechar Contratos de Alto Valor</h4>
+                        <p>Aprenda scripts de vendas, precificação e negociação para fechar contratos de R$3k a R$15k+.</p>
+                    </div>
+                </div>
+
+                <div class="solution-card reveal">
+                    <div class="solution-icon"><i class="fas fa-rocket"></i></div>
+                    <div class="solution-content">
+                        <h4>Escalar Seu Negócio de IA</h4>
+                        <p>Monte uma operação escalável para atender múltiplos clientes e construir renda recorrente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section">
+        <div class="about-container">
+            <div class="about-image reveal">
+                <img src="foto.png" alt="Aline Osorio - Especialista em Vendas de Agentes de IA">
+                <div class="about-badge">
+                    <div class="about-badge-number">+R$1M</div>
+                    <div class="about-badge-text">em contratos fechados</div>
+                </div>
+            </div>
+
+            <div class="about-content reveal">
+                <span class="section-tag about-tag">QUEM VAI TE ENSINAR</span>
+                <h2 class="about-name">Aline Osorio</h2>
+                <p class="about-text">
+                    Olá! Eu sou a Aline e há alguns anos descobri o poder dos agentes de IA para transformar negócios. 
+                    Sem saber programar, desenvolvi um método prático para criar e vender soluções de IA para empresas de todos os tamanhos.
+                    <br><br>
+                    Hoje, além de atender meus próprios clientes, <strong>já ajudei mais de 500 alunos</strong> a entrarem nesse mercado 
+                    e faturarem juntos mais de R$2 milhões. Agora quero te mostrar exatamente como fazer o mesmo.
+                </p>
+
+                <div class="about-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">+500</div>
+                        <div class="stat-label">Alunos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">+R$2M</div>
+                        <div class="stat-label">Faturado</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">4.9⭐</div>
+                        <div class="stat-label">Avaliação</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Section -->
+    <section class="modules-section">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="section-tag modules-tag">O QUE VOCÊ VAI RECEBER</span>
+                <h2 class="section-title">Conteúdo completo do curso</h2>
+                <p class="section-subtitle">Método estruturado em módulos práticos para você ir direto ao ponto</p>
+            </div>
+
+            <div class="modules-grid">
+                <div class="module-card reveal">
+                    <div class="module-number">01</div>
+                    <div class="module-content">
+                        <h4>Fundamentos dos Agentes de IA</h4>
+                        <p>Entenda o que são agentes, como funcionam e por que as empresas estão desesperadas por eles.</p>
+                        <div class="module-lessons">
+                            <span class="lesson-tag">5 aulas</span>
+                            <span class="lesson-tag">2h de conteúdo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-card reveal">
+                    <div class="module-number">02</div>
+                    <div class="module-content">
+                        <h4>Criando Agentes Sem Código</h4>
+                        <p>Aprenda a usar ferramentas no-code para criar agentes poderosos em questão de horas.</p>
+                        <div class="module-lessons">
+                            <span class="lesson-tag">8 aulas</span>
+                            <span class="lesson-tag">4h de conteúdo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-card reveal">
+                    <div class="module-number">03</div>
+                    <div class="module-content">
+                        <h4>Prospecção de Clientes</h4>
+                        <p>Onde encontrar clientes, como abordá-los e scripts prontos para usar.</p>
+                        <div class="module-lessons">
+                            <span class="lesson-tag">6 aulas</span>
+                            <span class="lesson-tag">3h de conteúdo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-card reveal">
+                    <div class="module-number">04</div>
+                    <div class="module-content">
+                        <h4>Fechamento e Precificação</h4>
+                        <p>Como precificar seus serviços, montar propostas e fechar contratos de alto valor.</p>
+                        <div class="module-lessons">
+                            <span class="lesson-tag">7 aulas</span>
+                            <span class="lesson-tag">3.5h de conteúdo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-card reveal">
+                    <div class="module-number">05</div>
+                    <div class="module-content">
+                        <h4>Entrega e Sucesso do Cliente</h4>
+                        <p>Como entregar projetos, encantar clientes e garantir contratos recorrentes.</p>
+                        <div class="module-lessons">
+                            <span class="lesson-tag">5 aulas</span>
+                            <span class="lesson-tag">2.5h de conteúdo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-card reveal">
+                    <div class="module-number">06</div>
+                    <div class="module-content">
+                        <h4>Escala e Automação</h4>
+                        <p>Como escalar seu negócio, criar equipe e automatizar processos para ganhar mais trabalhando menos.</p>
+                        <div class="module-lessons">
+                            <span class="lesson-tag">6 aulas</span>
+                            <span class="lesson-tag">3h de conteúdo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bonus Section -->
+    <section class="bonus-section">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="section-tag bonus-tag">BÔNUS EXCLUSIVOS</span>
+                <h2 class="section-title">Só para quem entrar agora</h2>
+                <p class="section-subtitle">Além de todo o curso, você ainda recebe esses bônus especiais</p>
+            </div>
+
+            <div class="bonus-grid">
+                <div class="bonus-card reveal">
+                    <div class="bonus-icon">📋</div>
+                    <div class="bonus-content">
+                        <h4>Pack de Templates de Propostas</h4>
+                        <p>Propostas comerciais prontas e editáveis que já me ajudaram a fechar +R$500k em contratos.</p>
+                        <div class="bonus-value">
+                            <span class="bonus-old-price">R$ 497</span>
+                            <span class="bonus-free">GRÁTIS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bonus-card reveal">
+                    <div class="bonus-icon">💬</div>
+                    <div class="bonus-content">
+                        <h4>Scripts de Vendas Validados</h4>
+                        <p>Exatamente o que falar em cada etapa da negociação para converter prospects em clientes.</p>
+                        <div class="bonus-value">
+                            <span class="bonus-old-price">R$ 297</span>
+                            <span class="bonus-free">GRÁTIS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bonus-card reveal">
+                    <div class="bonus-icon">🤖</div>
+                    <div class="bonus-content">
+                        <h4>3 Agentes Prontos para Vender</h4>
+                        <p>Templates de agentes que você pode personalizar e já sair vendendo para seus clientes.</p>
+                        <div class="bonus-value">
+                            <span class="bonus-old-price">R$ 997</span>
+                            <span class="bonus-free">GRÁTIS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bonus-card reveal">
+                    <div class="bonus-icon">👥</div>
+                    <div class="bonus-content">
+                        <h4>Comunidade VIP no Discord</h4>
+                        <p>Acesso à comunidade exclusiva de alunos para networking, dúvidas e oportunidades de negócio.</p>
+                        <div class="bonus-value">
+                            <span class="bonus-old-price">R$ 197/mês</span>
+                            <span class="bonus-free">GRÁTIS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="section-tag modules-tag">RESULTADOS REAIS</span>
+                <h2 class="section-title">O que nossos alunos estão dizendo</h2>
+            </div>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card reveal">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">
+                        "Em menos de 30 dias fechei meu primeiro contrato de R$5.000! O método da Aline é muito prático e direto ao ponto."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar-placeholder">RF</div>
+                        <div class="testimonial-info">
+                            <h5>Rafael Ferreira</h5>
+                            <p>Consultor de IA</p>
+                        </div>
+                        <span class="testimonial-result">+R$15k/mês</span>
+                    </div>
+                </div>
+
+                <div class="testimonial-card reveal">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">
+                        "Eu não sabia nada de programação e hoje tenho 5 clientes fixos. O curso mudou minha vida profissional completamente!"
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar-placeholder">MC</div>
+                        <div class="testimonial-info">
+                            <h5>Marina Costa</h5>
+                            <p>Ex-Bancária</p>
+                        </div>
+                        <span class="testimonial-result">+R$22k/mês</span>
+                    </div>
+                </div>
+
+                <div class="testimonial-card reveal">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">
+                        "Os scripts de vendas são incríveis! Fechei 3 contratos na primeira semana usando exatamente o que a Aline ensina."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar-placeholder">LS</div>
+                        <div class="testimonial-info">
+                            <h5>Lucas Santos</h5>
+                            <p>Empreendedor Digital</p>
+                        </div>
+                        <span class="testimonial-result">+R$35k/mês</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Guarantee -->
+    <section class="guarantee-section">
+        <div class="guarantee-card reveal">
+            <div class="guarantee-badge">Garantia Incondicional</div>
+            <div class="guarantee-icon">🛡️</div>
+            <h3 class="guarantee-title">7 Dias de Garantia Total</h3>
+            <p class="guarantee-text">
+                Se dentro de 7 dias você sentir que o curso não é para você, basta enviar um email 
+                que devolvemos 100% do seu investimento. Sem perguntas, sem burocracia. 
+                O risco é todo meu, você não tem nada a perder.
+            </p>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing-section" id="pricing">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="section-tag bonus-tag">INVESTIMENTO</span>
+                <h2 class="section-title">Quanto custa transformar sua carreira?</h2>
+            </div>
+
+            <div class="pricing-card reveal">
+                <div class="pricing-label">🔥 OFERTA ESPECIAL</div>
+                
+                <div class="pricing-old">De R$ 1.997</div>
+                
+                <div class="pricing-current">
+                    <span class="pricing-currency">R$</span>
+                    <span class="pricing-value">497</span>
+                </div>
+                
+                <p class="pricing-period">pagamento único</p>
+                
+                <div class="pricing-installment">
+                    ou 12x de R$ 48,69 no cartão
+                </div>
+
+                <div class="pricing-features">
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Acesso completo a todos os 6 módulos</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>+18 horas de conteúdo prático</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Pack de Templates de Propostas (R$ 497)</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Scripts de Vendas Validados (R$ 297)</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>3 Agentes Prontos para Vender (R$ 997)</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Comunidade VIP no Discord (R$ 197/mês)</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Acesso vitalício + atualizações</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Garantia de 7 dias</span>
+                    </div>
+                </div>
+
+                <a href="#" class="pricing-cta">
+                    QUERO COMEÇAR AGORA <i class="fas fa-arrow-right"></i>
+                </a>
+
+                <div class="pricing-secure">
+                    <span><i class="fas fa-lock"></i> Pagamento seguro</span>
+                    <span><i class="fas fa-credit-card"></i> Todos os cartões</span>
+                    <span><i class="fas fa-barcode"></i> PIX e boleto</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+        <div class="faq-container">
+            <div class="section-header reveal">
+                <span class="section-tag modules-tag">FAQ</span>
+                <h2 class="section-title">Perguntas Frequentes</h2>
+            </div>
+
+            <div class="faq-item reveal">
+                <div class="faq-question">
+                    Preciso saber programar?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Não! O curso foi desenvolvido para pessoas sem conhecimento técnico. Usamos ferramentas no-code que permitem criar agentes poderosos sem escrever uma linha de código.</p>
+                </div>
+            </div>
+
+            <div class="faq-item reveal">
+                <div class="faq-question">
+                    Em quanto tempo vou ver resultados?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Nossos alunos mais dedicados costumam fechar o primeiro contrato entre 2 a 4 semanas. Mas isso depende do seu comprometimento e dedicação ao método.</p>
+                </div>
+            </div>
+
+            <div class="faq-item reveal">
+                <div class="faq-question">
+                    O acesso é vitalício?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Sim! Você terá acesso para sempre ao curso e todas as atualizações que fizermos. Comprou uma vez, é seu para sempre.</p>
+                </div>
+            </div>
+
+            <div class="faq-item reveal">
+                <div class="faq-question">
+                    E se eu não gostar do curso?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Você tem 7 dias de garantia incondicional. Se não gostar, basta enviar um email que devolvemos 100% do seu dinheiro, sem perguntas.</p>
+                </div>
+            </div>
+
+            <div class="faq-item reveal">
+                <div class="faq-question">
+                    Como funciona o suporte?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Você terá acesso à nossa comunidade VIP no Discord, onde eu e minha equipe respondemos dúvidas diariamente. Além disso, fazemos lives semanais de Q&A.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="final-cta-container reveal">
+            <h2 class="final-title">Pronto para começar a faturar com Agentes de IA?</h2>
+            <p class="final-subtitle">Junte-se a +500 alunos que já estão transformando suas carreiras</p>
+            <a href="#pricing" class="cta-button">
+                QUERO MINHA VAGA AGORA
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Aline Osorio. Todos os direitos reservados.</p>
+        <p style="margin-top: 10px;">
+            <a href="#">Termos de Uso</a> • <a href="#">Política de Privacidade</a>
+        </p>
+    </footer>
+
+    <!-- Floating CTA Mobile -->
+    <div class="floating-cta" id="floating-cta">
+        <a href="#pricing">GARANTIR MINHA VAGA 🚀</a>
+    </div>
+
+    <script>
+        // Particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Countdown Timer
+        function updateTimer() {
+            const now = new Date();
+            const endOfDay = new Date();
+            endOfDay.setHours(23, 59, 59, 999);
+            
+            const diff = endOfDay - now;
+            
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+        
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        // FAQ Toggle
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+
+        // Scroll Reveal
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', reveal);
+        reveal();
+
+        // Floating CTA on Mobile
+        let lastScrollTop = 0;
+        const floatingCTA = document.getElementById('floating-cta');
+        const heroSection = document.querySelector('.hero');
+        
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
+            
+            if (scrollTop > heroBottom && window.innerWidth < 768) {
+                floatingCTA.classList.add('show');
+                document.body.classList.add('has-floating-cta');
+            } else {
+                floatingCTA.classList.remove('show');
+                document.body.classList.remove('has-floating-cta');
+            }
+            
+            lastScrollTop = scrollTop;
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Video placeholder click
+        document.getElementById('video-placeholder').addEventListener('click', function() {
+            this.innerHTML = '<iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position: absolute; top: 0; left: 0;"></iframe>';
+        });
+
+        // Notification System
+        const notificationContainer = document.getElementById('notification-container');
+        let vagasRestantes = 30;
+        let isSaleNotification = true;
+
+        const nomesBrasileiros = [
+            'Ana Silva', 'Carlos Oliveira', 'Mariana Santos', 'Pedro Costa', 'Juliana Lima',
+            'Fernando Alves', 'Beatriz Souza', 'Ricardo Mendes', 'Camila Rodrigues', 'Bruno Ferreira',
+            'Larissa Martins', 'Gabriel Pereira', 'Amanda Ribeiro', 'Thiago Carvalho', 'Letícia Gomes',
+            'Rodrigo Barbosa', 'Natália Nascimento', 'Marcelo Araújo', 'Patrícia Cardoso', 'Lucas Correia',
+            'Fernanda Dias', 'André Monteiro', 'Vanessa Teixeira', 'Diego Moura', 'Isabela Freitas',
+            'Rafael Pinto', 'Carolina Nunes', 'Gustavo Machado', 'Renata Castro', 'Vinícius Rocha'
+        ];
+
+        const cidadesBrasileiras = [
+            'São Paulo, SP', 'Rio de Janeiro, RJ', 'Belo Horizonte, MG', 'Salvador, BA', 'Brasília, DF',
+            'Curitiba, PR', 'Fortaleza, CE', 'Recife, PE', 'Porto Alegre, RS', 'Goiânia, GO',
+            'Campinas, SP', 'Manaus, AM', 'Santos, SP', 'Florianópolis, SC', 'Natal, RN',
+            'Vitória, ES', 'João Pessoa, PB', 'Uberlândia, MG', 'Ribeirão Preto, SP', 'Sorocaba, SP'
+        ];
+
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function getRandomTime() {
+            const times = ['agora mesmo', 'há 1 min', 'há 2 min', 'há 3 min', 'há 5 min'];
+            return getRandomItem(times);
+        }
+
+        function showNotification() {
+            // Remove existing notifications
+            const existingNotifications = notificationContainer.querySelectorAll('.notification-toast');
+            existingNotifications.forEach(n => n.remove());
+
+            const notification = document.createElement('div');
+            
+            if (isSaleNotification) {
+                // Sale notification
+                const nome = getRandomItem(nomesBrasileiros);
+                const cidade = getRandomItem(cidadesBrasileiras);
+                const tempo = getRandomTime();
+                
+                notification.className = 'notification-toast sale';
+                notification.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">Nova inscrição!</div>
+                        <div class="notification-text">${nome} de ${cidade} acabou de se inscrever</div>
+                        <div class="notification-time">${tempo}</div>
+                    </div>
+                `;
+            } else {
+                // Urgency notification (vagas esgotando)
+                notification.className = 'notification-toast urgency';
+                notification.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">⚠️ Vagas Esgotando!</div>
+                        <div class="notification-text">Restam apenas <strong>${vagasRestantes}</strong> vagas disponíveis</div>
+                        <div class="notification-time">Atualizado agora</div>
+                    </div>
+                `;
+                
+                // Decrement vagas
+                if (vagasRestantes > 3) {
+                    vagasRestantes--;
+                }
+            }
+
+            notificationContainer.appendChild(notification);
+
+            // Trigger animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                }, 500);
+            }, 5000);
+
+            // Toggle between sale and urgency
+            isSaleNotification = !isSaleNotification;
+        }
+
+        // Start notifications after 3 seconds, then every 7 seconds
+        setTimeout(() => {
+            showNotification();
+            setInterval(showNotification, 7000);
+        }, 3000);
+    </script>
+</body>
+</html>
